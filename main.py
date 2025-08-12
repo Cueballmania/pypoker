@@ -1,6 +1,7 @@
 from src.cards import Deck
 from src.evaluator import HandEvaluator
 
+
 def main():
     print("Shuffle up and deal!")
 
@@ -30,7 +31,7 @@ def main():
 
     print("Player 1's playable cards are:", [str(c) for c in p1_cards])
     print("Player 2's playable cards are:", [str(c) for c in p2_cards])
-    
+
     print("Player 1's hand is: ", he7.eval(p1_cards), he7.eval_class(p1_cards))
     print("Player 2's hand is: ", he7.eval(p2_cards), he7.eval_class(p2_cards))
 
@@ -40,6 +41,7 @@ def main():
         print("Player 2 wins")
     else:
         print("Tie")
+
 
 if __name__ == "__main__":
     main()

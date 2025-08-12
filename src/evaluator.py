@@ -1,11 +1,10 @@
 from functools import reduce
-from itertools import combinations
 from collections import defaultdict
 import pickle
-import typing
 from enum import Enum
-from src.cards import Card, Suit
+from src.cards import Card
 from pathlib import Path
+
 
 class HandClass(Enum):
     STRAIGHT_FLUSH = "Straight Flush"
@@ -18,6 +17,7 @@ class HandClass(Enum):
     PAIR = "Pair"
     HIGH_CARD = "High Card"
 
+
 class HandEvaluator:
     """
     Evaluates poker hands using precomputed lookup tables for speed.
@@ -28,6 +28,7 @@ class HandEvaluator:
 
     Lookup tables must be pre-generated and stored as pickle files.
     """
+
     STRAIGHT_FLUSH_MAX = 10
     QUADS_MAX = 166
     FULL_HOUSE_MAX = 322
@@ -38,8 +39,8 @@ class HandEvaluator:
     PAIR_MAX = 6185
 
     _PERFECT_HASH_CACHE = None
-    
-    def __init__(self, seven = False) -> None:
+
+    def __init__(self, seven=False) -> None:
         """
         Initialize the evaluator and load lookup dictionaries.
 
@@ -61,7 +62,7 @@ class HandEvaluator:
                 self.prime_dict = pickle.loads(prime_path.read_bytes())
 
             except (FileNotFoundError, pickle.UnpicklingError) as e:
-                    raise ValueError("Failed loading lookup dicts") from e
+                raise ValueError("Failed loading lookup dicts") from e
         else:
             if HandEvaluator._PERFECT_HASH_CACHE is None:
                 HandEvaluator._PERFECT_HASH_CACHE = self._create_perfect_hash7()
@@ -92,18 +93,20 @@ class HandEvaluator:
         """
         num_cards = len(hand)
 
-        if (self.seven and num_cards == 7):
+        if self.seven and num_cards == 7:
             return self._eval7(hand)
-        elif (self.five and num_cards == 5):
+        elif self.five and num_cards == 5:
             return self._eval5(hand)
         else:
-            raise ValueError(f"Expected {'7' if self.seven else '5'} \
-                                cards, got {num_cards}")
+            raise ValueError(
+                f"Expected {'7' if self.seven else '5'} \
+                                cards, got {num_cards}"
+            )
 
     def eval_class(self, hand: list[Card]) -> HandClass:
         """
         Evaluate a hand and returns its hand class.
-        
+
         Args:
             hand: A list of Card objects.
 
@@ -196,10 +199,10 @@ class HandEvaluator:
         for pos in range(1, 14):
             for rem in range(8):
                 total = 0
-                for k in range(0, min(4,rem) + 1):
-                    total += c[pos-1][rem-k]
+                for k in range(0, min(4, rem) + 1):
+                    total += c[pos - 1][rem - k]
                 c[pos][rem] = total
-        
+
         return c
 
     def _7card_lookup(self, x: list[int]) -> int:
@@ -215,7 +218,7 @@ class HandEvaluator:
         remaining = 7
         idx = 0
         for i in range(13):
-            r_remaining = 13 - (i+1)
+            r_remaining = 13 - (i + 1)
             for v in range(0, x[i]):
                 if remaining - v < 0:
                     break
@@ -231,7 +234,7 @@ class HandEvaluator:
             List of integers representing count of each rank.
         """
         bit_counts = [0] * 13
-        
+
         for card in hand:
             num = card.integer >> 16
             assert num != 0 and num & (num - 1) == 0, "Expected a single bit"
@@ -243,7 +246,6 @@ class HandEvaluator:
         """Creates the data path for the data files"""
         project_root = Path(__file__).parent.parent
         return project_root / "data" / filename
-
 
     def hand_class(self, hand_val: int) -> HandClass:
         """
